@@ -5,8 +5,8 @@ A self-contained, dependency-free HTML web app for exploring the composition of 
 ## Interactive controls
 
 - Drag the chart to orbit in 3D. Shift-drag, right-drag or switch to Pan to move the camera. Scroll or pinch to zoom; reset the view at any time. Arrow keys rotate the focused canvas.
-- Click a point to select it and show its complete nutrient record in the side panel. Control-click or Command-click adds/removes selections. Enable Multi-select for touch devices. Selections persist while rotating, panning, zooming, changing axis scaling and filtering; clear them explicitly or click their remove buttons. Search results and the Front list are also selectable with keyboard or mouse.
-- Search by names and category, choose a food category and minimum protein density, change the ratio units or toggle logarithmic positioning. The gold points are the Pareto front in the filtered comparison set. Front only hides dominated points without changing the comparison set. A point may be selected even when later filters hide it.
+- Click a point to select it and show its complete nutrient record in the side panel and a persistent plot tooltip with its name and all three ratios. Control-click or Command-click adds/removes selections. Enable Multi-select for touch devices. Selections persist while rotating, panning, zooming, changing axis scaling and filtering; clear them explicitly or click their remove buttons. Search results and the Front list are also selectable with keyboard or mouse.
+- Search by names and category, choose a food category and minimum protein density, change the ratio units or toggle logarithmic positioning. The orange points are the Pareto front in the filtered comparison set. Front only hides dominated points without changing the comparison set. A point may be selected even when later filters hide it.
 
 ## Definitions and methodology
 
@@ -26,7 +26,7 @@ python build_data.py    # downloads the official 2018 SR Legacy ZIP if missing
 python build.py         # creates self-contained index.html
 ```
 
-A local archive can be supplied with `python build_data.py --zip path/to/archive.zip`. The data pack is embedded directly into the generated page; `dataset.json` is an intermediate file. `template.html` contains the app source without the large JSON. The code uses only the built-in Canvas API. No packages are needed to view the result.
+A local archive can be supplied with `python build_data.py --zip path/to/archive.zip`. The data pack is embedded directly into the generated page; `dataset.json` is an intermediate file. `template.html` contains the app source without the large JSON. The white interface uses Arial, charcoal and orange. The plot uses the built-in Canvas API. No packages are needed to view the result.
 
 ## Tests
 
