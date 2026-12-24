@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Protein landscape · 3D nutrient explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#101722;--panel:#172230;--card:#1b2939;--ink:#eff5fa;--muted:#9bb0c4;--line:#354657;--gold:#ffc665;--teal:#74dbc5;--shadow:0 12px 30px #0003;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button,input,select{font:inherit}button,input,select{color:var(--ink);background:#202f40;border:1px solid var(--line);border-radius:8px;padding:9px 12px}button{cursor:pointer}button:hover{background:#314659}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--teal);outline-offset:2px}a{color:var(--teal)}h1,h2,h3,p{margin:0}
+header{padding:22px 28px;background:#111b28;border-bottom:1px solid var(--line);display:flex;gap:20px;justify-content:space-between;align-items:center}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.035em;font-weight:680}.eyebrow{font-weight:700;color:var(--teal);text-transform:uppercase;font-size:11px;letter-spacing:.14em;margin-bottom:6px}.subtitle{color:var(--muted);line-height:1.5;margin-top:5px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:105px;padding:10px 14px}.stat strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}.stat small{color:var(--muted)}.stat.front strong{color:var(--gold)}
+main{padding:18px 22px 10px;max-width:1800px;margin:auto}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,370px);gap:14px}.visual,.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:15px 16px;border-bottom:1px solid var(--line)}label.control{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:650;letter-spacing:.03em;color:var(--muted)}label.control input,label.control select{font-size:14px;letter-spacing:0;font-weight:400}label.search{flex:1;min-width:170px}label.search input{width:100%}select{max-width:235px}.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 16px}.toolbar button{font-size:12px;padding:7px 10px}.toolbar .mode{margin-right:auto}.toggle{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}.toggle input{accent-color:var(--teal);width:15px;height:15px}
+.plot{position:relative;height:clamp(380px,61vh,740px);border-top:1px solid #263648;border-bottom:1px solid #263648;background:radial-gradient(ellipse at 50% 40%,#203348,#101a27 82%);overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.tip{position:absolute;pointer-events:none;left:0;top:0;background:#0d1624f5;border:1px solid #486278;box-shadow:0 6px 14px #0006;padding:9px 11px;border-radius:8px;font-size:12px;max-width:260px;z-index:3;line-height:1.4;color:#fff;display:none}.tip strong{display:block;margin-bottom:3px}
+.plot-note{position:absolute;top:8px;left:12px;color:#9caec0;font-size:11px;pointer-events:none}.plot-empty{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);padding:20px;pointer-events:none;display:none}
+.legend{padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px}.key{display:flex;gap:6px;align-items:center}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#749db8}.ring{border:2px solid var(--gold);background:transparent}.selected{background:var(--teal)}.legend .hint{margin-left:auto}.side{display:flex;flex-direction:column;max-height:100%;min-height:250px}.side-header{padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}h2{font-size:18px;letter-spacing:-.02em}.side-header button{font-size:12px;padding:7px 9px}.side-content{padding:15px;overflow:auto;max-height:calc(61vh + 145px);min-height:160px}.empty{color:var(--muted);line-height:1.55;padding:8px 2px 18px}.empty b{color:var(--ink)}
+.tabs{display:flex;padding:0 15px;border-bottom:1px solid var(--line);gap:14px}.tabs button{border:0;border-radius:0;background:transparent;padding:11px 0 9px;color:var(--muted);border-bottom:2px solid transparent;font-size:13px}.tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:650}
+.detail{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:13px;margin-bottom:11px}.detail-top{display:flex;gap:8px;justify-content:space-between;align-items:start}.detail h3{font-size:15px;line-height:1.35}.badge{display:inline-block;font-size:10px;color:var(--gold);border:1px solid #886630;border-radius:10px;padding:2px 7px;margin:7px 0}.badge.hidden{color:var(--muted);border-color:var(--line)}.category{font-size:11px;color:var(--muted);margin:5px 0 10px}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0 12px}.metric{border-radius:7px;background:#121d2b;padding:8px 6px;min-width:0}.metric b{display:block;color:var(--teal);font-size:17px;font-variant-numeric:tabular-nums}.metric small{font-size:10px;color:var(--muted);line-height:1.2;display:block;margin-top:3px}.kv{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;padding:7px 0;border-top:1px solid var(--line);color:var(--muted)}.kv b{color:var(--ink);font-variant-numeric:tabular-nums}.x{padding:3px 8px;font-size:16px;line-height:1}.source{display:block;font-size:12px;margin-top:6px}.result{width:100%;display:flex;gap:8px;text-align:left;align-items:center;margin-bottom:6px;font-size:12px;line-height:1.35}.result .name{flex:1;min-width:0}.result .val{font-size:10px;color:var(--muted);white-space:nowrap}.result.active{border-color:var(--teal);background:#153c3c}.listinfo{margin:0 0 10px;color:var(--muted);font-size:12px}.foot{padding:15px 5px 25px;color:var(--muted);font-size:12px;line-height:1.55}.foot details{margin-top:7px}.foot summary{color:var(--ink);cursor:pointer}
+@media(max-width:1030px){.layout{grid-template-columns:minmax(0,1fr) 300px}.side-content{padding:12px}.stats{gap:5px}.stat{min-width:85px;padding:8px}}
+@media(max-width:760px){header{padding:16px;align-items:start;flex-direction:column;gap:10px}.stats{justify-content:start}.stat{min-width:90px}main{padding:10px}.layout{grid-template-columns:1fr}.plot{height:470px;max-height:62vh;min-height:330px}.side-content{max-height:550px}.legend .hint{margin-left:0;font-size:11px}.filters{padding:12px;gap:8px}.toolbar{padding:9px 12px}.plot-note{font-size:10px}.subtitle{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">Food composition explorer</div><h1>Protein landscape</h1><p class="subtitle">Explore three nutrition dimensions from USDA FoodData Central. All data and code are embedded.</p></div><div class="stats"><div class="stat"><strong id="total">–</strong><small>USDA foods</small></div><div class="stat"><strong id="visibleCount">–</strong><small>In view</small></div><div class="stat front"><strong id="frontCount">–</strong><small>Pareto front</small></div></div></header>
+<main>
+<div class="layout">
+<section class="visual" aria-label="Interactive 3D scatter plot">
+<div class="filters">
+<label class="control search">Search foods<input id="search" type="search" placeholder="e.g. salmon, lentils, milk" autocomplete="off"></label>
+<label class="control">Food category<select id="category"><option value="">All categories</option></select></label>
+<label class="control">Protein density ≥<select id="minProtein"><option value="0">All</option><option value="5">5 g / 100 kcal</option><option value="10">10 g / 100 kcal</option><option value="15">15 g / 100 kcal</option><option value="20">20 g / 100 kcal</option></select></label>
+<label class="control">Protein : fat units<select id="ratio"><option value="energy">Calories (kcal:kcal)</option><option value="mass">Grams (g:g)</option></select></label>
+<label class="toggle"><input id="frontOnly" type="checkbox">Front only</label>
+</div>
+<div class="toolbar">
+<div class="mode"><button id="orbit" aria-pressed="true">Rotate</button> <button id="pan" aria-pressed="false">Pan</button></div>
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button>
+<label class="toggle"><input id="multi" type="checkbox">Multi-select</label>
+<label class="toggle"><input id="log" type="checkbox" checked>Log ratio axis</label>
+</div>
+<div class="plot" id="plot"><canvas id="canvas" tabindex="0" aria-label="3D nutrient plot. Drag to rotate; shift drag to pan; scroll to zoom. Arrow keys rotate. Use search results to select points by keyboard."></canvas><div class="plot-note">3D · orthographic projection</div><div id="tip" class="tip"></div><div id="emptyPlot" class="plot-empty">No foods match the current filters.</div></div>
+<div class="legend"><span class="key"><i class="dot"></i>Food (category color)</span><span class="key"><i class="dot ring"></i>Pareto front</span><span class="key"><i class="dot selected"></i>Selected</span><span class="hint">Drag to rotate · Shift/right-drag to pan · Scroll/pinch to zoom · Ctrl/⌘-click to toggle selections</span></div>
+</section>
+<aside class="side" aria-label="Food detail and selection">
+<div class="side-header"><h2 id="sideTitle">Selected foods <span id="selCount">(0)</span></h2><button id="clear">Clear all</button></div>
+<div class="tabs" role="tablist"><button id="tabDetails" role="tab" aria-selected="true">Details</button><button id="tabResults" role="tab" aria-selected="false">Results</button><button id="tabFront" role="tab" aria-selected="false">Front</button></div>
+<div id="sideContent" class="side-content" aria-live="polite"></div>
+</aside>
+</div>
+<div class="foot"><b>Source:</b> <a href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener">USDA FoodData Central SR Legacy, April 2018</a> (CC0); includes generic ingredients, prepared foods and named products. Values are per 100 g edible portion. Not personalized dietary guidance.
+<details><summary>Definitions, filters and Pareto method</summary><p>X = 100 × protein (g) / energy (kcal). Y = protein (g) per 100 g total food (divide by 100 for g/g). Z = 4 × protein (g) / (9 × fat (g)) in calorie mode, or protein / fat in mass mode. The Pareto front contains all currently filtered foods for which no other filtered food is at least as high on all three metrics and strictly higher on at least one. Tied vectors are retained. Front only changes visibility, not the comparison set. Positive-protein zero-fat records have Z = ∞, mapped to the top tick for display while dominance uses infinity. Zero-protein/zero-fat ratios are undefined and not plotted. The logarithmic ratio view uses log(1+Z) only to position finite points; calculations use original ratios. Missing nutrients are not filled with zeros. USDA label energy can differ from 4/4/9 because of rounding and food-specific energy factors. No external requests are made by the page unless you open a source link.</p></details></div>
+</main>
+<script id="food-data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DB=JSON.parse(document.getElementById('food-data').textContent);
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x===Infinity?'∞':x===null||x===undefined?'—':Number(x).toLocaleString('en-US',{maximumFractionDigits:n});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const foods=DB.foods.map(([id,name,cat,kcal,p,f,c,fiber,sodium])=>({id,name,cat,kcal,p,f,c,fiber,sodium,x:100*p/kcal,y:p,z:f>0?4*p/(9*f):p>0?Infinity:NaN,search:(name+' '+DB.categories[cat]).toLowerCase()})).filter(d=>!Number.isNaN(d.z));
+const byId=new Map(foods.map(d=>[d.id,d]));
+const color=cat=>'hsl('+((cat*137.508+162)%360)+', 55%, 63%)';
+$('total').textContent=fmt(DB.foods.length,0);
+for(const [id,name] of Object.entries(DB.categories).sort((a,b)=>a[1].localeCompare(b[1]))) $('category').add(new Option(name,id));
+let filtered=[],front=[],frontIds=new Set(),displayPoints=[],selected=new Set(),tabMode='details',mode='rotate',visibleMaxZ=1,maxX=25,maxY=100,lastProjected=[],hover=null;
+const camera={az:-.7,el:.37,zoom:1,panX:0,panY:0};
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),plot=$('plot');
+let W=0,H=0,scheduled=false;
+function ratio(d){return $('ratio').value==='mass'?d.z*9/4:d.z}
+function dominates(a,b){return a.x>=b.x&&a.y>=b.y&&a.z>=b.z&&(a.x>b.x||a.y>b.y||a.z>b.z)}
+function pareto(list){
+ const sorted=[...list].sort((a,b)=>(b.x-a.x)||(b.y-a.y)||(b.z===a.z?0:b.z>a.z?1:-1));
+ const result=[];
+ for(const d of sorted){if(!result.some(a=>dominates(a,d))) result.push(d)}
+ return result;
+}
+function niceMax(n){if(!Number.isFinite(n)||n<=0)return 1;let power=10**Math.floor(Math.log10(n));return Math.ceil(n/power*2)/2*power}
+function recompute(){
+ let q=$('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean),cat=$('category').value,min=Number($('minProtein').value);
+ filtered=foods.filter(d=>(!cat||String(d.cat)===cat)&&d.x>=min&&q.every(word=>d.search.includes(word)));
+ front=pareto(filtered);frontIds=new Set(front.map(d=>d.id));
+ displayPoints=$('frontOnly').checked?front:filtered;
+ maxX=niceMax(Math.max(1,...filtered.map(d=>d.x)));maxY=niceMax(Math.max(1,...filtered.map(d=>d.y)));
+ visibleMaxZ=niceMax(Math.max(1,...filtered.map(ratio).filter(Number.isFinite)));
+ $('visibleCount').textContent=fmt(displayPoints.length,0);$('frontCount').textContent=fmt(front.length,0);
+ $('emptyPlot').style.display=displayPoints.length?'none':'block';updatePanel();drawSoon();
+}
+function zscale(v){if(v===Infinity)return 1;const top=visibleMaxZ;const val=$('log').checked?Math.log1p(v)/Math.log1p(top):v/top;return val*.91}
+function model(d){return [d.x/maxX,d.y/maxY,zscale(ratio(d))]}
+function project(x,y,z){
+ x-=.5;y-=.5;z-=.5;
+ let ca=Math.cos(camera.az),sa=Math.sin(camera.az),ce=Math.cos(camera.el),se=Math.sin(camera.el);
+ let u=ca*x-sa*y,v=sa*x+ca*y, up=ce*z+se*v, depth=ce*v-se*z;
+ let k=Math.min(W,H)*.60*camera.zoom;
+ return {x:W*.50+camera.panX+u*k,y:H*.50+camera.panY-up*k,depth};
+}
+function line(a,b,col,width=1){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function label(str,p,dx=0,dy=0,color='#b4c6d8',align='center',size=11){ctx.font=size+'px system-ui';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,p.x+dx,p.y+dy)}
+const P=(x,y,z)=>project(x,y,z);
+function axes(){
+ const edges=[[[0,0,0],[1,0,0]],[[0,0,0],[0,1,0]],[[0,0,0],[0,0,1]],[[1,0,0],[1,1,0]],[[0,1,0],[1,1,0]],[[1,0,0],[1,0,1]],[[0,1,0],[0,1,1]],[[0,0,1],[1,0,1]],[[0,0,1],[0,1,1]],[[1,1,0],[1,1,1]],[[1,0,1],[1,1,1]],[[0,1,1],[1,1,1]]];
+ for(const [a,b] of edges)line(P(...a),P(...b),'#788d9e30');
+ for(let i=0;i<=4;i++){let n=i/4;line(P(n,0,0),P(n,1,0),'#7894a02d');line(P(0,n,0),P(1,n,0),'#7894a02d');line(P(0,0,n),P(0,1,n),'#7894a025');line(P(0,0,n),P(1,0,n),'#7894a025')}
+ const origin=P(0,0,0);line(origin,P(1,0,0),'#8dd7ef',1.6);line(origin,P(0,1,0),'#d6b4ed',1.6);line(origin,P(0,0,1),'#ffd28b',1.6);
+ function tickLabel(a,offset,text,color){const pts=[P(...a),P(...offset)];line(pts[0],pts[1],color);const d={x:pts[1].x-pts[0].x,y:pts[1].y-pts[0].y},len=Math.hypot(d.x,d.y)||1;label(text,pts[1],d.x*9/len,d.y*9/len,color,'center',10)}
+ for(let i=0;i<=4;i++){let t=i/4;tickLabel([t,0,0],[t,-.025,0],fmt(t*maxX,1),'#8dd7ef');if(i>0)tickLabel([0,t,0],[-.025,t,0],fmt(t*maxY,1),'#d6b4ed')}
+ const zvals=$('log').checked?[0,1,3,10,30,100,300,1000,3000,10000,100000].filter(v=>v<=visibleMaxZ):[0,.25,.5,.75,1].map(i=>i*visibleMaxZ);
+ if(!zvals.includes(visibleMaxZ))zvals.push(visibleMaxZ);
+ let last=-1;for(const v of zvals){let t=zscale(v);if(t-last<.12)continue;tickLabel([0,0,t],[-.025,0,t],fmt(v,1),'#ffd28b');last=t}
+ if(filtered.some(d=>d.z===Infinity))tickLabel([0,0,1],[-.025,0,1],'∞','#ffd28b');
+ const ends=[[P(1.1,0,0),'X · g / 100 kcal','#a1ddf0'],[P(0,1.1,0),'Y · g / 100 g','#e0c3f0'],[P(0,0,1.08),'Z · P/F ('+($('ratio').value==='mass'?'g:g':'kcal:kcal')+')','#ffdb9b']];
+ for(const [p,name,col] of ends) label(name,p,0,-5,col,'center',12)
+}
+function drawSoon(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
+function draw(){
+ if(W<=0||H<=0)return;
+ ctx.clearRect(0,0,W,H);axes();
+ const list=displayPoints.map(d=>({d,...project(...model(d))})).sort((a,b)=>a.depth-b.depth);
+ lastProjected=list;
+ const rad=list.length>3500?2.3:list.length>800?3:4.2;
+ for(const {d,x,y} of list){const pare=frontIds.has(d.id);ctx.globalAlpha=pare?.95:list.length>800?.52:.85;ctx.fillStyle=pare?'#ffc665':color(d.cat);ctx.beginPath();ctx.arc(x,y,pare?Math.max(4.5,rad+1):rad,0,2*Math.PI);ctx.fill();if(pare){ctx.strokeStyle='#fff1cc';ctx.lineWidth=.8;ctx.stroke()}}
+ ctx.globalAlpha=1;
+ for(const {d,x,y} of list){if(selected.has(d.id)||hover===d.id){ctx.strokeStyle=selected.has(d.id)?'#88f1d7':'#ffffff';ctx.lineWidth=selected.has(d.id)?2:1.3;ctx.beginPath();ctx.arc(x,y,Math.max(7,rad+3),0,2*Math.PI);ctx.stroke();if(selected.has(d.id)){ctx.fillStyle='#88f1d7';ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill()}}}
+}
+function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=rect.width;H=rect.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);drawSoon()}
+new ResizeObserver(resize).observe(plot);resize();
+function select(id,add){
+ if(add){selected.has(id)?selected.delete(id):selected.add(id)}
+ else if(selected.size===1&&selected.has(id)){selected.clear()}
+ else{selected.clear();selected.add(id)}
+ tabMode='details';updatePanel();drawSoon();
+}
+function details(d){
+ let v=ratio(d),hidden=!displayPoints.some(x=>x.id===d.id),metrics=[['Protein / 100 kcal',fmt(d.x,2)+' g'],['Protein / 100 g',fmt(d.y,2)+' g'],['Protein : fat',fmt(v,2)+(v===Infinity?'':':1')]];
+ return '<article class="detail" data-id="'+d.id+'"><div class="detail-top"><h3>'+esc(d.name)+'</h3><button class="x" aria-label="Deselect '+esc(d.name)+'" data-remove="'+d.id+'">×</button></div><div class="category">'+esc(DB.categories[d.cat])+'</div>'+(frontIds.has(d.id)?'<span class="badge">Pareto front</span>':'')+(hidden?'<span class="badge hidden">Outside current view</span>':'')+'<div class="metric-grid">'+metrics.map(([k,v])=>'<div class="metric"><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</div><div class="kv"><span>Reference portion</span><b>100 g</b><span>Energy</span><b>'+fmt(d.kcal)+' kcal</b><span>Protein</span><b>'+fmt(d.p)+' g</b><span>Fat</span><b>'+fmt(d.f)+' g</b><span>Carbohydrate</span><b>'+fmt(d.c)+' g</b><span>Fiber</span><b>'+fmt(d.fiber)+' g</b><span>Sodium</span><b>'+fmt(d.sodium)+' mg</b></div><a class="source" href="https://fdc.nal.usda.gov/food-details/'+d.id+'/nutrients" target="_blank" rel="noopener">USDA FDC '+d.id+' ↗</a></article>'
+}
+function resultButton(d){return '<button class="result'+(selected.has(d.id)?' active':'')+'" data-food="'+d.id+'" aria-pressed="'+selected.has(d.id)+'"><span class="dot '+(frontIds.has(d.id)?'ring':'')+'" style="'+(frontIds.has(d.id)?'':'background:'+color(d.cat))+'"></span><span class="name">'+esc(d.name)+'</span><span class="val">'+fmt(d.x,1)+' g / 100 kcal</span></button>'}
+function updatePanel(){
+ $('selCount').textContent='('+selected.size+')';for(const [mode,id] of [['details','tabDetails'],['results','tabResults'],['front','tabFront']])$(id).setAttribute('aria-selected',String(tabMode===mode));
+ const content=$('sideContent');
+ if(tabMode==='details'){
+   content.innerHTML=selected.size?[...selected].map(id=>details(byId.get(id))).join(''):'<div class="empty"><b>No foods selected.</b><br>Click a dot to show its composition here. Ctrl/⌘-click another point (or enable Multi-select on touchscreens) to compare multiple foods. Drag or zoom without losing selections.</div><button id="browseResults">Browse filtered foods</button>';
+   const b=$('browseResults');if(b)b.onclick=()=>{tabMode='results';updatePanel()};
+ }else{
+   const source=tabMode==='front'?front:filtered;
+   const rows=[...source].sort(tabMode==='front'?(a,b)=>b.x-a.x:(a,b)=>a.name.localeCompare(b.name));
+   const max=tabMode==='front'?500:250;
+   content.innerHTML='<p class="listinfo">'+fmt(rows.length,0)+' foods'+(rows.length>max?' · showing '+max+'; refine search':'')+'. Select by clicking a row.</p>'+rows.slice(0,max).map(resultButton).join('');
+ }
+ content.querySelectorAll('[data-food]').forEach(el=>el.onclick=e=>select(Number(el.dataset.food),e.ctrlKey||e.metaKey||$('multi').checked));
+ content.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{selected.delete(Number(el.dataset.remove));updatePanel();drawSoon()});
+}
+for(const [mode,id] of [['details','tabDetails'],['results','tabResults'],['front','tabFront']])$(id).onclick=()=>{tabMode=mode;updatePanel()};
+$('clear').onclick=()=>{selected.clear();updatePanel();drawSoon()};
+for(const id of ['search','category','minProtein','ratio','frontOnly','log'])$(id).addEventListener(id==='search'?'input':'change',()=>{if(id==='search'&&$('search').value.trim()&&selected.size===0)tabMode='results';recompute()});
+function setMode(m){mode=m;$('orbit').setAttribute('aria-pressed',String(m==='rotate'));$('pan').setAttribute('aria-pressed',String(m==='pan'));$('orbit').style.borderColor=m==='rotate'?'#74dbc5':'';$('pan').style.borderColor=m==='pan'?'#74dbc5':''}
+$('orbit').onclick=()=>setMode('rotate');$('pan').onclick=()=>setMode('pan');setMode('rotate');
+function zoom(f){camera.zoom=Math.min(7,Math.max(.35,camera.zoom*f));drawSoon()}
+$('plus').onclick=()=>zoom(1.2);$('minus').onclick=()=>zoom(1/1.2);$('reset').onclick=()=>{Object.assign(camera,{az:-.7,el:.37,zoom:1,panX:0,panY:0});drawSoon()};
+function pick(x,y){let best=null,bestDist=Infinity;for(let i=lastProjected.length-1;i>=0;i--){let p=lastProjected[i],s=Math.hypot(p.x-x,p.y-y);if(s<Math.min(bestDist,9)){best=p;bestDist=s}}return best}
+function pos(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function showTip(p,v){const tip=$('tip');if(!p){tip.style.display='none';hover=null;drawSoon();return}hover=p.d.id;tip.innerHTML='<strong>'+esc(p.d.name)+'</strong>'+fmt(p.d.x,2)+' g/100 kcal · '+fmt(p.d.y,2)+' g/100 g<br>P/F '+fmt(ratio(p.d),2);tip.style.display='block';tip.style.left=Math.max(4,Math.min(W-266,v.x+12))+'px';tip.style.top=Math.max(4,Math.min(H-95,v.y+12))+'px';drawSoon()}
+let pointers=new Map(),gesture=null;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);const v=pos(e);pointers.set(e.pointerId,v);if(pointers.size===1)gesture={start:v,last:v,moved:false,add:e.ctrlKey||e.metaKey||$('multi').checked,pan:mode==='pan'||e.shiftKey||e.button===2,twice:false};else if(pointers.size===2){gesture.moved=true;gesture.twice=true;const [a,b]=[...pointers.values()];gesture.pinch=Math.hypot(a.x-b.x,a.y-b.y);gesture.center={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}showTip(null,v)});
+canvas.addEventListener('pointermove',e=>{const v=pos(e);if(!pointers.has(e.pointerId)){showTip(pick(v.x,v.y),v);return}pointers.set(e.pointerId,v);if(!gesture)return;if(pointers.size===2){const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y),center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(gesture.pinch>0)zoom(dist/gesture.pinch);camera.panX+=center.x-gesture.center.x;camera.panY+=center.y-gesture.center.y;gesture.pinch=dist;gesture.center=center;gesture.moved=true;drawSoon();return}if(pointers.size!==1||gesture.twice)return;
+ let dx=v.x-gesture.last.x,dy=v.y-gesture.last.y;if(Math.hypot(v.x-gesture.start.x,v.y-gesture.start.y)>4)gesture.moved=true;if(gesture.moved){if(gesture.pan){camera.panX+=dx;camera.panY+=dy}else{camera.az+=dx*.009;camera.el=Math.min(1.48,Math.max(-1.48,camera.el+dy*.009))}drawSoon()}gesture.last=v});
+function endPointer(e,canceled=false){const v=pos(e);if(gesture&&pointers.size===1&&!gesture.moved&&!canceled&&e.button!==2){const p=pick(v.x,v.y);if(p)select(p.d.id,gesture.add)}pointers.delete(e.pointerId);if(pointers.size===0)gesture=null}
+canvas.addEventListener('pointerup',e=>endPointer(e));canvas.addEventListener('pointercancel',e=>endPointer(e,true));canvas.addEventListener('pointerleave',()=>{if(!pointers.size)showTip(null,{x:0,y:0})});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false});canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')camera.az-=.13;if(e.key==='ArrowRight')camera.az+=.13;if(e.key==='ArrowUp')camera.el=Math.min(1.48,camera.el+.13);if(e.key==='ArrowDown')camera.el=Math.max(-1.48,camera.el-.13);if(e.key==='+')zoom(1.2);if(e.key==='-')zoom(1/1.2);if(e.key==='Home')$('reset').click();drawSoon()}});
+recompute();
+</script>
+</body>
+</html>
